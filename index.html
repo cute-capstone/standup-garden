@@ -188,12 +188,19 @@ nav.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:1
 .iv-c small{font-size:11.5px;white-space:nowrap;color:var(--muted)}
 .iv-c[aria-checked=true]{background:var(--leaf-2);border-color:var(--leaf);transform:translateY(-3px) rotate(-3deg);box-shadow:0 8px 16px -10px var(--leaf)}
 .iv-c[aria-checked=true] small{color:var(--ink)}
-.nb-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--leaf-2);background:color-mix(in srgb,var(--paper) 70%,transparent);border-radius:999px;padding:6px 14px 6px 8px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;transition:background .2s,transform .2s}
-.nb-pill:hover{background:var(--paper);transform:translateY(-1px)}
-.nb-pill .nb-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--leaf-2)}
-.nb-pill.walk .nb-ic{background:var(--sun-2)}
-.nb-pill .nb-ic svg{width:16px;height:16px}
-.nb-pill small{color:var(--muted);font-size:12px}
+.nb-pill{align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:11px;width:auto;max-width:100%;height:auto;min-height:0;margin:0;border:1px solid var(--hair);background:color-mix(in srgb,var(--paper) 82%,transparent);border-radius:14px;padding:7px 8px 7px 7px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 6px 16px -12px rgba(74,52,66,.35);transition:background .2s,transform .2s,box-shadow .2s}
+.nb-pill:hover{background:var(--paper);transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(74,52,66,.4)}
+.nb-pill .nb-ic{flex:0 0 34px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--leaf-soft);color:var(--leaf)}
+.nb-pill.is-walk .nb-ic{background:var(--sun-soft);color:var(--sun)}
+.nb-pill .nb-ic svg{width:18px;height:18px}
+.nb-pill .nb-tx{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.nb-pill .nb-k{font-size:10.5px;letter-spacing:.14em;color:var(--muted);font-weight:500;white-space:nowrap}
+.nb-pill .nb-k .lt{font-size:12px;letter-spacing:.02em;margin-right:1px}
+.nb-pill .nb-tx b{font-size:14.5px;font-weight:700;letter-spacing:.02em;text-wrap:balance}
+.nb-pill .nb-sw{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:11.5px;white-space:nowrap;transition:background .2s,color .2s}
+.nb-pill:hover .nb-sw{background:var(--leaf-soft);color:var(--leaf)}
+.nb-pill.is-walk:hover .nb-sw{background:var(--sun-soft);color:var(--sun)}
+.nb-pill .nb-sw svg{width:12px;height:12px}
 .brk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .brk-c{border:1.5px solid var(--hair);background:color-mix(in srgb,var(--paper) 75%,transparent);border-radius:16px;padding:9px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s,border-color .2s}
 .brk-c:hover{transform:translateY(-3px)}
@@ -1786,8 +1793,8 @@ function nextBreak(){const m=brkMode();if(m!=='mix')return m;return S.lastBrk===
 function renderBrk(){if(!$('brkRow'))return;const m=brkMode();
   $('brkRow').innerHTML=BRK.map(([k,n,d])=>`<button type="button" class="brk-c" role="radio" aria-checked="${k===m}" data-v="${k}"><span class="bi">${BI[k]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
   $('brkTip').textContent=m==='mix'?'・久坐的空檔換換花樣，比較不會膩':m==='walk'?'・真的離開椅子，對血液循環最好':'・不方便離開座位時最適合';
-  const nb=nextBreak(),r=ROUTINES[S.next%ROUTINES.length],el=$('nextBrk');el.className='nb-pill'+(nb==='walk'?' walk':'');
-  el.innerHTML=`<span class="nb-ic">${BI[nb]}</span><span>下一次：<b>${nb==='walk'?'離開座位走走 '+wkMin()+' 分鐘':'運動「'+r.name+'」'}</b></span><small>${m==='mix'?'輪流中':'點我換'}</small>`}
+  const nb=nextBreak(),r=ROUTINES[S.next%ROUTINES.length],el=$('nextBrk');el.className='nb-pill'+(nb==='walk'?' is-walk':'');
+  el.innerHTML=`<span class="nb-ic">${BI[nb]}</span><span class="nb-tx"><small class="nb-k"><span class="lt">Next</span>・下一次</small><b>${nb==='walk'?'離開座位走走 '+wkMin()+' 分鐘':'運動「'+r.name+'」'}</b></span><span class="nb-sw"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9l-2.5-2.5M13 10H4l2.5 2.5"/></svg>${m==='mix'?'輪流中':'換'}</span>`}
 $('brkRow').onclick=e=>{const b=e.target.closest('.brk-c');if(!b)return;unlockAudio();S.settings.brk=b.dataset.v;save();renderBrk();chime('tick')};
 $('nextBrk').onclick=()=>{unlockAudio();const m=brkMode();S.settings.brk=m==='mix'?'move':m==='move'?'walk':'mix';save();renderBrk();chime('tick')};
 $('btnWalkNow').onclick=()=>openWalk();
